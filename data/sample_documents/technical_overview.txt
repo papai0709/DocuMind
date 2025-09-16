@@ -1,0 +1,51 @@
+# Document Chatbot - Technical Overview
+
+## System Architecture
+
+The Document Chatbot is built using a modern RAG (Retrieval-Augmented Generation) architecture that combines document processing, vector storage, and large language models to provide accurate answers to user questions.
+
+### Core Components
+
+1. **Document Processing Pipeline**
+   - Supports multiple file formats (PDF, DOCX, TXT)
+   - Text extraction with error handling
+   - Intelligent text chunking for optimal retrieval
+   - Metadata preservation for source tracking
+
+2. **Vector Storage System**
+   - ChromaDB for persistent vector storage
+   - OpenAI embeddings for semantic similarity
+   - Efficient similarity search capabilities
+   - Database management tools
+
+3. **Question Answering Engine**
+   - LangChain integration for advanced prompting
+   - OpenAI GPT models for response generation
+   - Source document retrieval and citation
+   - Customizable model parameters
+
+4. **User Interface**
+   - Streamlit web application
+   - Real-time chat interface
+   - Document upload and management
+   - Conversation history tracking
+
+### Technical Features
+
+- **Scalable Architecture**: Designed to handle large document collections
+- **Multi-format Support**: PDF, DOCX, and TXT file processing
+- **Semantic Search**: Vector-based similarity matching
+- **Source Attribution**: Track and display source documents
+- **Model Flexibility**: Support for multiple OpenAI models
+- **Persistent Storage**: ChromaDB for data persistence
+- **Error Handling**: Comprehensive error management
+- **Performance Optimization**: Efficient chunking and retrieval
+
+### Security Considerations
+
+- API key management through environment variables
+- File size and type validation
+- Temporary file cleanup
+- No sensitive data logging
+
+This architecture ensures both performance and reliability while maintaining ease of use for end users.

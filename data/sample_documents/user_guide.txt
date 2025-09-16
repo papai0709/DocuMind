@@ -1,0 +1,77 @@
+# Getting Started with the Document Chatbot
+
+## Quick Start Guide
+
+Welcome to the Document Chatbot! This guide will help you get up and running quickly.
+
+### Prerequisites
+
+Before you begin, make sure you have:
+- Python 3.8 or higher installed
+- An OpenAI API key
+- Basic familiarity with command line operations
+
+### Installation Steps
+
+1. **Clone or Download the Project**
+   ```bash
+   git clone <repository-url>
+   cd document-chatbot
+   ```
+
+2. **Install Dependencies**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+3. **Configure API Key**
+   - Copy `.env.example` to `.env`
+   - Edit `.env` and add your OpenAI API key:
+     ```
+     OPENAI_API_KEY=sk-your-actual-api-key-here
+     ```
+
+4. **Launch the Application**
+   ```bash
+   streamlit run app.py
+   ```
+
+### First Time Usage
+
+1. **Upload Documents**
+   - Use the sidebar to upload your documents
+   - Supported formats: PDF, DOCX, TXT
+   - Maximum file size: 10MB per file
+
+2. **Process Documents**
+   - Click "Process Documents" after uploading
+   - Wait for the processing to complete
+   - You'll see confirmation messages for each file
+
+3. **Start Chatting**
+   - Use the chat input at the bottom
+   - Ask questions about your uploaded documents
+   - View source citations for each answer
+
+### Tips for Best Results
+
+- **Document Quality**: Use well-formatted documents with clear text
+- **Question Style**: Ask specific questions rather than very broad ones
+- **Context**: Provide context in your questions when needed
+- **File Organization**: Group related documents together
+
+### Troubleshooting
+
+- **API Key Issues**: Make sure your OpenAI API key is valid and has sufficient credits
+- **File Upload Problems**: Check file format and size limits
+- **Performance Issues**: Try processing smaller batches of documents
+- **Database Issues**: Use the "Clear DB" or "Delete DB" buttons to reset
+
+### Advanced Features
+
+- **Model Selection**: Choose between different GPT models
+- **Temperature Control**: Adjust response creativity
+- **Source Tracking**: View which documents provided each answer
+- **Conversation History**: Review previous questions and answers
+
+For more detailed information, refer to the README.md file or the technical documentation.
