@@ -2,7 +2,14 @@ from flask import Flask, request, jsonify, render_template, redirect, url_for, f
 from werkzeug.utils import secure_filename
 import os
 import json
+import sys
 from datetime import datetime
+from pathlib import Path
+
+# Add the project root to Python path
+project_root = Path(__file__).parent.parent.parent
+sys.path.insert(0, str(project_root))
+
 from src.core.document_processor import DocumentProcessor
 from src.core.vector_store import VectorStore
 from src.core.chatbot import ChatBot

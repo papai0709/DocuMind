@@ -1,0 +1,15 @@
+# DocuMind - Windows Specific Requirements
+# Includes core requirements plus Windows-specific optimizations
+
+# Include core requirements
+-r requirements-portable.txt
+
+# Windows-specific packages
+pywin32>=306; sys_platform=="win32"
+
+# Performance packages that work well on Windows
+watchdog>=3.0.0
+psutil>=5.9.0
+
+# Windows console improvements
+colorama>=0.4.6; sys_platform=="win32"

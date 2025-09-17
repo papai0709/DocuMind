@@ -1,132 +1,281 @@
-# Document Chatbot
+# DocuMind 🤖📄
 
-A sophisticated document chatbot that can scan your document library and answer questions based on the content. Built with LangChain, OpenAI, and modern web frameworks.
+**Intelligent Document Chatbot - Portable Edition**
 
-## 🌟 Features
+Transform your document library into an interactive AI-powered knowledge base. DocuMind works seamlessly on Windows, Mac, and Linux with zero-configuration setup.
 
-- 📄 **Multi-format Support**: PDF, DOCX, and TXT files
-- 🧠 **Advanced AI**: Powered by Azure OpenAI or OpenAI GPT models
-- 🔍 **Semantic Search**: Uses vector embeddings for accurate document retrieval
-- 💬 **Dual Web Interfaces**: 
-  - **Streamlit UI**: Feature-rich, interactive interface
-  - **Flask UI**: Clean, responsive web interface
-- 🗂️ **Document Management**: Easy document upload and indexing
-- ⚡ **Fast Retrieval**: ChromaDB vector database for efficient search
-- 🎯 **Source Attribution**: Shows which documents provided each answer
+## ✨ Features
 
-## 🚀 Quick Start
+- 🤖 **AI-Powered**: GPT-4 and Azure OpenAI integration
+- 📄 **Multi-Format**: PDF, DOCX, TXT support
+- 🔍 **Smart Search**: Vector embeddings and semantic search
+- 💬 **Dual Interfaces**: Streamlit (GUI) and Flask (Web API)
+- 🌍 **Cross-Platform**: Windows, macOS, and Linux
+- ⚡ **Portable**: Self-contained with automatic setup
+- 🔒 **Secure**: API keys protected, user data stays local
 
-### Option 1: Using the Launcher (Recommended)
+## 🚀 Quick Start (Recommended)
+
+### Option 1: One-Click Launch
+
+**Windows:**
 ```bash
-# Run the launcher from the project root
-python scripts/launcher.py --ui streamlit
-
-# Or for Flask interface
-python scripts/launcher.py --ui flask
-
-# Or to run both interfaces
-python scripts/launcher.py --ui both
+# Download and double-click
+launchers\run_windows.bat
 ```
 
-### Option 2: Automated Setup
+**Mac/Linux:**
 ```bash
-# Run the setup script
-python scripts/setup.py
+# Download and run
+./launchers/run_unix.sh
 ```
 
-### Option 3: Manual Setup
-1. **Install Dependencies**
-   ```bash
-   pip install -r requirements.txt
-   ```
+**Universal (All Platforms):**
+```bash
+python documind.py
+# or
+python launchers/launch.py
+```
 
-2. **Configure API Key**
-   Create a `.env` file in the project root and add your API credentials:
-   
-   **For Azure OpenAI (Recommended)**:
-   ```
-   USE_AZURE_OPENAI=true
-   AZURE_OPENAI_API_KEY=your_azure_openai_api_key
-   AZURE_OPENAI_ENDPOINT=https://your-resource.openai.azure.com/
-   AZURE_OPENAI_API_VERSION=2024-02-15-preview
-   AZURE_CHAT_DEPLOYMENT_NAME=gpt-35-turbo
-   AZURE_EMBEDDING_DEPLOYMENT_NAME=text-embedding-ada-002
-   ```
-   
-   **For OpenAI**:
-   ```
-   USE_AZURE_OPENAI=false
-   OPENAI_API_KEY=your_openai_api_key
-   ```
+### Option 2: Automatic Setup
+```bash
+# Run the portable setup (handles everything)
+python setup/portable_setup.py
+```
 
-3. **Start the Application**
-   ```bash
-   # For Streamlit interface
-   streamlit run src/web/app.py
-   
-   # For Flask interface
-   python src/web/flask_app.py
-   ```
+## 📥 Installation Methods
+
+### Method 1: Download & Run (Easiest)
+1. Download DocuMind
+2. Run the appropriate launcher for your OS
+3. Follow the configuration prompts
+4. Start chatting with your documents!
+
+### Method 2: Git Clone
+```bash
+git clone https://github.com/papai0709/DocuMind.git
+cd DocuMind
+python setup/portable_setup.py
+```
+
+### Method 3: Manual Setup
+```bash
+# 1. Create virtual environment
+python -m venv .venv
+
+# 2. Activate it
+# Windows:
+.venv\Scripts\activate
+# Mac/Linux:
+source .venv/bin/activate
+
+# 3. Install dependencies
+pip install -r requirements/requirements-portable.txt
+
+# 4. Configure API keys
+python setup/easy_config.py
+
+# 5. Launch
+python documind.py
+```
+
+## ⚙️ Configuration
+
+DocuMind includes multiple easy configuration options:
+
+### GUI Configuration Tool
+```bash
+python setup/easy_config.py
+```
+- Graphical interface for easy setup
+- Automatic validation
+- Platform-specific guidance
+
+### Command Line Setup
+```bash
+python setup/portable_setup.py
+```
+- Automated environment setup
+- Dependency installation
+- Configuration generation
+
+### Manual Configuration
+Create a `.env` file in the project root:
+
+**For Azure OpenAI (Recommended):**
+```env
+USE_AZURE_OPENAI=true
+AZURE_OPENAI_API_KEY=your_key_here
+AZURE_OPENAI_ENDPOINT=https://your-resource.openai.azure.com/
+AZURE_CHAT_DEPLOYMENT_NAME=gpt-4
+AZURE_EMBEDDING_DEPLOYMENT_NAME=text-embedding-ada-002
+```
+
+**For OpenAI:**
+```env
+USE_AZURE_OPENAI=false
+OPENAI_API_KEY=your_openai_key_here
+```
+
+## 🖥️ Platform-Specific Instructions
+
+### Windows
+- **Requirements**: Python 3.8+ (download from python.org)
+- **Launcher**: `launchers\run_windows.bat` or `python documind.py`
+- **Features**: Colored console output, Windows integration
+
+### macOS
+- **Requirements**: Python 3.8+ (use Homebrew: `brew install python`)
+- **Launcher**: `./launchers/run_unix.sh` or `python documind.py`
+- **Features**: Native terminal integration
+
+### Linux
+- **Requirements**: Python 3.8+, pip, venv
+- **Install**: `sudo apt install python3 python3-venv python3-pip` (Ubuntu/Debian)
+- **Launcher**: `./launchers/run_unix.sh` or `python documind.py`
 
 ## 📁 Project Structure
 
 ```
-document-chatbot/
-├── src/                     # Source code
-│   ├── core/               # Core functionality
-│   │   ├── chatbot.py      # Main chatbot logic
-│   │   ├── config.py       # Configuration settings
-│   │   ├── document_processor.py  # Document processing
-│   │   └── vector_store.py # Vector database operations
-│   └── web/                # Web interfaces
-│       ├── app.py          # Streamlit application
-│       ├── flask_app.py    # Flask application
-│       └── templates/      # HTML templates
-├── tests/                  # Test suite
-├── scripts/                # Setup and utility scripts
-│   ├── launcher.py         # Application launcher
-│   └── setup.py           # Setup script
-├── docs/                   # Documentation
-├── data/                   # Data storage
-│   ├── uploads/           # Uploaded documents
-│   ├── chroma_db/         # Vector database
-│   └── sample_documents/  # Sample files
-├── requirements.txt        # Python dependencies
-└── .env                   # Environment variables (create this)
+DocuMind/
+├── 🚀 Launchers
+│   ├── documind.py            # Main entry point
+│   └── launchers/
+│       ├── launch.py          # Universal Python launcher
+│       ├── run_windows.bat    # Windows batch file
+│       └── run_unix.sh        # Mac/Linux shell script
+├── 🔧 Setup & Configuration
+│   ├── setup/
+│   │   ├── portable_setup.py  # Automated installer
+│   │   └── easy_config.py     # GUI/CLI configuration
+│   └── config/
+│       └── .env.example       # Configuration template
+├── 📦 Dependencies
+│   └── requirements/
+│       ├── requirements-portable.txt  # Core cross-platform
+│       ├── requirements-windows.txt   # Windows optimized
+│       ├── requirements-unix.txt      # Mac/Linux optimized
+│       └── requirements.txt          # Complete feature set
+├── 🧠 Source Code
+│   └── src/
+│       ├── core/              # Core AI functionality
+│       └── web/               # Web interfaces
+├── 🧪 Tests & Data
+│   ├── tests/                 # Test suite
+│   └── data/                  # Document storage
+└── 📚 Documentation
+    └── docs/                  # Detailed guides
 ```
 
-## 🧪 Testing
+## 🎯 Usage
 
-Run the comprehensive test suite:
+1. **Start DocuMind** using your preferred launcher
+2. **Upload documents** via the web interface
+3. **Ask questions** about your documents
+4. **Get AI responses** with source citations
+
+### Web Interfaces
+
+**Streamlit (Recommended):**
+- Rich interactive interface
+- Real-time chat experience
+- Document management
+- URL: http://localhost:8501
+
+**Flask (API):**
+- RESTful API interface
+- Programmatic access
+- Integration friendly
+- URL: http://localhost:5000
+
+## 🔧 Advanced Configuration
+
+### Environment Variables
+```env
+# Core Settings
+APP_TITLE=DocuMind
+APP_ICON=🤖
+CHUNK_SIZE=1000
+CHUNK_OVERLAP=200
+MAX_FILE_SIZE_MB=10
+
+# Performance
+ENABLE_CACHING=true
+LOG_LEVEL=INFO
+```
+
+### Performance Optimization
 ```bash
-python tests/test_setup.py
+# Install optional performance packages
+pip install watchdog psutil rich
 ```
 
-## 📖 Documentation
+## �️ Troubleshooting
 
-For detailed installation and usage instructions, see the documentation in the `docs/` folder:
-- [Installation Guide](docs/INSTALLATION.md)
-- [Project Summary](docs/PROJECT_SUMMARY.md)
+### Common Issues
 
-## ⚙️ Configuration
+**Python not found:**
+- Install Python 3.8+ from python.org
+- Make sure Python is in your PATH
 
-The application supports extensive configuration through environment variables. See `src/core/config.py` for all available options.
+**Import errors:**
+- Run `python portable_setup.py` to reinstall dependencies
+- Check virtual environment activation
+
+**Configuration issues:**
+- Run `python easy_config.py` to reconfigure
+- Verify API keys in `.env` file
+
+**Port conflicts:**
+- Streamlit: Change port with `--server.port 8502`
+- Flask: Modify `port=5001` in flask_app.py
+
+### Getting Help
+1. Check the `docs/` folder for detailed guides
+2. Run diagnostic: `python tests/test_setup.py`
+3. Open an issue on GitHub
+
+## 🔒 Security & Privacy
+
+- **API Keys**: Stored locally in `.env` (never committed)
+- **Documents**: Processed locally, never sent to external servers
+- **Data**: Vector database stored locally in `data/chroma_db/`
+- **Privacy**: No telemetry, no external data sharing
+
+## 🎨 Customization
+
+DocuMind is highly customizable:
+- **Themes**: Modify Streamlit themes in `.streamlit/config.toml`
+- **Models**: Switch between GPT-3.5, GPT-4, or custom models
+- **UI**: Customize web interfaces in `src/web/`
+- **Processing**: Adjust chunking and embedding parameters
 
 ## 🤝 Contributing
 
-This project follows a clean, organized structure:
-- Core business logic is in `src/core/`
-- Web interfaces are in `src/web/`
-- Tests are in `tests/`
-- Documentation is in `docs/`
-- Data files are in `data/`
+We welcome contributions! DocuMind is designed to be:
+- **Portable**: Works everywhere Python runs
+- **Modular**: Easy to extend and customize
+- **Documented**: Clear code and comprehensive docs
 
-## 🛠️ Requirements
+## � License
 
-- Python 3.8+
-- Required packages listed in `requirements.txt`
-- Azure OpenAI or OpenAI API access
+MIT License - Feel free to use, modify, and distribute.
+
+## 🌟 Why DocuMind?
+
+- **Zero Configuration**: Works out of the box
+- **Professional Grade**: Enterprise-ready with Azure OpenAI
+- **Privacy First**: Your documents stay on your machine
+- **Cross-Platform**: One codebase, everywhere
+- **Open Source**: Transparent and customizable
 
 ---
 
-**Quick tip**: Use `python scripts/launcher.py --check-only` to verify your configuration before starting the application.# DocuMind
+**Ready to make your documents intelligent? Get started in under 2 minutes!**
+
+```bash
+# Clone, configure, and launch - it's that simple!
+git clone https://github.com/papai0709/DocuMind.git
+cd DocuMind
+python documind.py
+```# DocuMind

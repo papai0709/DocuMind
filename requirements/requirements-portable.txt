@@ -1,0 +1,35 @@
+# DocuMind - Core Requirements
+# These packages work across all platforms (Windows, Mac, Linux)
+
+# Web Frameworks
+streamlit>=1.28.0
+flask>=3.0.0
+werkzeug>=3.1.0
+
+# LangChain Framework
+langchain>=0.3.0
+langchain-openai>=0.3.0
+langchain-community>=0.3.0
+langchain-chroma>=0.2.0
+langchain-core>=0.3.0
+langchain-text-splitters>=0.3.0
+
+# AI and ML
+openai>=1.6.1
+tiktoken>=0.5.0
+
+# Vector Database
+chromadb>=0.4.0
+
+# Document Processing
+pypdf2>=2.12.1
+python-docx>=0.8.11
+
+# Utilities
+python-dotenv>=1.0.0
+requests>=2.31.0
+pathlib2>=2.3.5; python_version<"3.4"
+
+# Optional Performance Improvements
+# watchdog>=3.0.0  # For better file watching (Streamlit)
+# psutil>=5.9.0    # For system monitoring

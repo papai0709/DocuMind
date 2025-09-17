@@ -1,0 +1,12 @@
+# DocuMind - macOS/Linux Specific Requirements
+# Includes core requirements plus Unix-specific optimizations
+
+# Include core requirements
+-r requirements-portable.txt
+
+# Performance packages
+watchdog>=3.0.0
+psutil>=5.9.0
+
+# Better terminal support for Unix systems
+rich>=13.0.0
