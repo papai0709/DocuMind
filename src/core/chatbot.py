@@ -84,7 +84,7 @@ class ChatBot:
         
         try:
             with st.spinner("Thinking..."):
-                response = self.qa_chain({"query": question})
+                response = self.qa_chain.invoke({"query": question})
                 
             return {
                 "answer": response["result"],
