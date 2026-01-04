@@ -134,6 +134,43 @@ OPENAI_API_KEY=your_openai_key_here
 - **Install**: `sudo apt install python3 python3-venv python3-pip` (Ubuntu/Debian)
 - **Launcher**: `./launchers/run_unix.sh` or `python documind.py`
 
+## ☁️ Azure Web Deployment
+
+DocuMind is ready for deployment to Azure Web Apps. You can deploy it using either a Docker container (Recommended) or direct code deployment.
+
+### Option 1: Docker Container (Recommended)
+
+1. **Build and push the image:**
+   ```bash
+   docker build -t your-registry.azurecr.io/documind:latest .
+   docker push your-registry.azurecr.io/documind:latest
+   ```
+
+2. **Create Web App for Containers:**
+   - Choose "Docker Container" as the publish option.
+   - Select your image.
+   - Set the `WEBSITES_PORT` environment variable to `8000`.
+
+3. **Configure Environment Variables:**
+   - Set all necessary environment variables (API keys, etc.) in the Azure Portal > Environment Variables.
+   - **Persistence**: To save your vector database across restarts, mount an Azure Storage File Share to `/data` and set `CHROMA_DB_PATH=/data/chroma_db`.
+
+### Option 2: Code Deployment
+
+1. **Create Web App (Linux):**
+   - Runtime stack: Python 3.10 or higher.
+   - Publish: Code.
+
+2. **Configuration:**
+   - Azure should automatically detect `requirements.txt` in the root.
+   - Set the **Startup Command** in Configuration > General Settings to:
+     ```bash
+     sh startup.sh
+     ```
+
+3. **Environment:**
+   - Add your API keys and other settings in Environment Variables.
+
 ## 📁 Project Structure
 
 ```

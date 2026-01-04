@@ -10,11 +10,15 @@ sys.path.insert(0, str(project_root))
 from src.core.document_processor import DocumentProcessor
 from src.core.vector_store import VectorStore
 from src.core.chatbot import ChatBot, ConversationHistory
+from src.web.dashboard import render_token_dashboard
 from src.core.config import (
     APP_TITLE, 
     APP_ICON, 
     USE_AZURE_OPENAI,
+    USE_GITHUB_MODELS,
     AZURE_OPENAI_API_KEY,
+    GITHUB_TOKEN,
+    GITHUB_MODEL,
     OPENAI_API_KEY,
     DEFAULT_LLM_MODEL,
     AZURE_OPENAI_DEPLOYMENT_NAME,
@@ -66,6 +70,10 @@ def initialize_session_state():
         st.session_state.conversation = ConversationHistory()
     if "documents_processed" not in st.session_state:
         st.session_state.documents_processed = False
+    if "use_toon" not in st.session_state:
+        st.session_state.use_toon = True
+    if "show_dashboard" not in st.session_state:
+        st.session_state.show_dashboard = False
 
 def check_api_key():
     """Check if API key is configured."""
@@ -75,6 +83,13 @@ def check_api_key():
             st.info("1. Copy .env.example to .env\n2. Add your Azure OpenAI configuration\n3. Restart the application")
             return False
         st.success("🔵 Using Azure OpenAI")
+        return True
+    elif USE_GITHUB_MODELS:
+        if not GITHUB_TOKEN or not GITHUB_TOKEN.startswith("github_pat_"):
+            st.error("🔑 Please configure your GitHub token in the .env file!")
+            st.info("1. Copy .env.example to .env\n2. Add your GITHUB_TOKEN\n3. Restart the application")
+            return False
+        st.success(f"🟣 Using GitHub Models ({GITHUB_MODEL})")
         return True
     else:
         if not OPENAI_API_KEY or OPENAI_API_KEY == "your_openai_api_key_here":
@@ -99,6 +114,27 @@ def sidebar():
     # Process documents button
     if uploaded_files and st.sidebar.button("📖 Process Documents", type="primary"):
         process_documents(uploaded_files)
+    
+    st.sidebar.divider()
+    
+    # TOON Optimization Settings
+    st.sidebar.header("⚡ TOON Optimization")
+    
+    use_toon = st.sidebar.toggle(
+        "Enable TOON",
+        value=st.session_state.use_toon,
+        help="Token Oriented Object Notation reduces token usage by 20-40%"
+    )
+    
+    if use_toon != st.session_state.use_toon:
+        st.session_state.use_toon = use_toon
+        # Reinitialize chatbot if it exists
+        if st.session_state.chatbot and st.session_state.vector_store:
+            st.session_state.chatbot = ChatBot(st.session_state.vector_store, use_toon=use_toon)
+            st.success(f"✅ TOON {'enabled' if use_toon else 'disabled'}")
+    
+    if st.sidebar.button("📊 View Token Dashboard"):
+        st.session_state.show_dashboard = not st.session_state.show_dashboard
     
     st.sidebar.divider()
     
@@ -187,8 +223,11 @@ def process_documents(uploaded_files):
             
             # Add documents to vector store
             if st.session_state.vector_store.add_documents(all_chunks):
-                # Initialize chatbot
-                st.session_state.chatbot = ChatBot(st.session_state.vector_store)
+                # Initialize chatbot with TOON setting
+                st.session_state.chatbot = ChatBot(
+                    st.session_state.vector_store, 
+                    use_toon=st.session_state.use_toon
+                )
                 st.session_state.documents_processed = True
                 
                 st.success(f"🎉 Successfully processed {len(uploaded_files)} files and created {len(all_chunks)} document chunks!")
@@ -232,7 +271,8 @@ def main_chat_interface():
             st.session_state.conversation.add_message(
                 "assistant", 
                 response["answer"], 
-                response["source_documents"]
+                response["source_documents"],
+                response.get("token_stats")
             )
             
             # Display assistant message
@@ -260,6 +300,11 @@ def main():
     # Check API key
     if not check_api_key():
         return
+    
+    # Show dashboard if toggled
+    if st.session_state.show_dashboard:
+        render_token_dashboard()
+        st.markdown("---")
     
     # Create sidebar
     sidebar()

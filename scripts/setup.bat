@@ -18,7 +18,7 @@ echo Python is installed!
 
 echo.
 echo Installing dependencies...
-pip install -r requirements.txt
+pip install -r requirements/requirements.txt
 if %ERRORLEVEL% NEQ 0 (
     echo ERROR: Failed to install dependencies
     pause
@@ -28,7 +28,7 @@ if %ERRORLEVEL% NEQ 0 (
 echo.
 echo Setting up environment file...
 if not exist ".env" (
-    copy ".env.example" ".env"
+    copy "config\.env.example" ".env"
     echo Created .env file from template
     echo.
     echo IMPORTANT: Edit the .env file and add your OpenAI API key!

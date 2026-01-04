@@ -15,7 +15,10 @@ from src.core.vector_store import VectorStore
 from src.core.chatbot import ChatBot
 from src.core.config import (
     USE_AZURE_OPENAI,
+    USE_GITHUB_MODELS,
     AZURE_OPENAI_API_KEY,
+    GITHUB_TOKEN,
+    GITHUB_MODEL,
     OPENAI_API_KEY,
     SUPPORTED_FILE_TYPES, 
     MAX_FILE_SIZE_MB
@@ -191,10 +194,19 @@ def get_status():
     """Get system status."""
     global vector_store, chatbot
     
+    # Check if any valid API key is configured
+    api_configured = False
+    if USE_AZURE_OPENAI and AZURE_OPENAI_API_KEY and AZURE_OPENAI_API_KEY != "your_azure_openai_api_key_here":
+        api_configured = True
+    elif USE_GITHUB_MODELS and GITHUB_TOKEN and GITHUB_TOKEN.startswith("github_pat_"):
+        api_configured = True
+    elif OPENAI_API_KEY and OPENAI_API_KEY != "your_openai_api_key_here":
+        api_configured = True
+    
     status = {
         'vector_store_initialized': vector_store is not None,
         'chatbot_initialized': chatbot is not None,
-        'api_key_configured': bool(OPENAI_API_KEY and OPENAI_API_KEY != "your_openai_api_key_here"),
+        'api_key_configured': api_configured,
         'conversation_count': len(conversation_history)
     }
     
@@ -232,6 +244,12 @@ if __name__ == '__main__':
             print("Please set your Azure OpenAI API key in the .env file")
         else:
             print("🔵 Using Azure OpenAI")
+    elif USE_GITHUB_MODELS:
+        if not GITHUB_TOKEN or not GITHUB_TOKEN.startswith("github_pat_"):
+            print("⚠️  Warning: GitHub token not configured!")
+            print("Please set your GITHUB_TOKEN in the .env file")
+        else:
+            print(f"🟣 Using GitHub Models ({GITHUB_MODEL})")
     else:
         if not OPENAI_API_KEY or OPENAI_API_KEY == "your_openai_api_key_here":
             print("⚠️  Warning: OpenAI API key not configured!")

@@ -11,10 +11,13 @@ from .config import (
     CHROMA_DB_PATH, 
     DEFAULT_EMBEDDING_MODEL, 
     USE_AZURE_OPENAI,
+    USE_GITHUB_MODELS,
     AZURE_OPENAI_API_KEY,
     AZURE_OPENAI_ENDPOINT,
     AZURE_OPENAI_API_VERSION,
     AZURE_OPENAI_EMBEDDING_DEPLOYMENT_NAME,
+    GITHUB_TOKEN,
+    GITHUB_ENDPOINT,
     OPENAI_API_KEY
 )
 
@@ -34,6 +37,13 @@ class VectorStore:
                 api_key=AZURE_OPENAI_API_KEY
             )
             st.info("🔵 Using Azure OpenAI Embeddings")
+        elif USE_GITHUB_MODELS:
+            self.embeddings = OpenAIEmbeddings(
+                model=DEFAULT_EMBEDDING_MODEL,
+                openai_api_key=GITHUB_TOKEN,
+                openai_api_base=GITHUB_ENDPOINT
+            )
+            st.info("🟣 Using GitHub Models Embeddings")
         else:
             self.embeddings = OpenAIEmbeddings(
                 model=DEFAULT_EMBEDDING_MODEL,

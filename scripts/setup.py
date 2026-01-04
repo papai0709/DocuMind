@@ -33,7 +33,7 @@ def install_dependencies():
     try:
         # Change to parent directory where requirements.txt is located
         os.chdir(os.path.join(os.path.dirname(__file__), '..'))
-        subprocess.check_call([sys.executable, "-m", "pip", "install", "-r", "requirements.txt"])
+        subprocess.check_call([sys.executable, "-m", "pip", "install", "-r", "requirements/requirements.txt"])
         print("✅ Dependencies installed successfully!")
         return True
     except subprocess.CalledProcessError:
@@ -46,7 +46,7 @@ def setup_environment():
     project_root = os.path.join(os.path.dirname(__file__), '..')
     os.chdir(project_root)
     
-    env_example = Path(".env.example")
+    env_example = Path("config/.env.example")
     env_file = Path(".env")
     
     if not env_example.exists():

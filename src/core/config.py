@@ -11,18 +11,29 @@ AZURE_OPENAI_API_VERSION = os.getenv("AZURE_OPENAI_API_VERSION", "2024-02-01")
 AZURE_OPENAI_DEPLOYMENT_NAME = os.getenv("AZURE_OPENAI_DEPLOYMENT_NAME", "gpt-35-turbo")
 AZURE_OPENAI_EMBEDDING_DEPLOYMENT_NAME = os.getenv("AZURE_OPENAI_EMBEDDING_DEPLOYMENT_NAME", "text-embedding-ada-002")
 
+# GitHub Models Configuration
+GITHUB_TOKEN = os.getenv("GITHUB_TOKEN")
+GITHUB_MODEL = os.getenv("GITHUB_MODEL", "gpt-4o-mini")
+GITHUB_EMBEDDING_MODEL = os.getenv("GITHUB_EMBEDDING_MODEL", "text-embedding-3-small")
+GITHUB_ENDPOINT = "https://models.inference.ai.azure.com"
+
 # Legacy OpenAI Configuration (Fallback)
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 HUGGINGFACE_API_KEY = os.getenv("HUGGINGFACE_API_KEY")
 
-# Determine which API to use
+# Determine which API to use (priority: Azure > GitHub > OpenAI)
 USE_AZURE_OPENAI = bool(AZURE_OPENAI_API_KEY and AZURE_OPENAI_ENDPOINT)
+USE_GITHUB_MODELS = bool(GITHUB_TOKEN and not USE_AZURE_OPENAI)
 
 # API Keys (for backward compatibility)
 if USE_AZURE_OPENAI:
     # Use Azure OpenAI as primary
     PRIMARY_API_KEY = AZURE_OPENAI_API_KEY
     print("🔵 Using Azure OpenAI")
+elif USE_GITHUB_MODELS:
+    # Use GitHub Models
+    PRIMARY_API_KEY = GITHUB_TOKEN
+    print("🟣 Using GitHub Models")
 else:
     # Fallback to regular OpenAI
     PRIMARY_API_KEY = OPENAI_API_KEY
@@ -33,7 +44,10 @@ CHROMA_DB_PATH = os.getenv("CHROMA_DB_PATH", "./chroma_db")
 
 # Model configurations
 DEFAULT_LLM_MODEL = os.getenv("DEFAULT_LLM_MODEL", "gpt-3.5-turbo")
-DEFAULT_EMBEDDING_MODEL = os.getenv("DEFAULT_EMBEDDING_MODEL", "text-embedding-ada-002")
+if USE_GITHUB_MODELS:
+    DEFAULT_EMBEDDING_MODEL = GITHUB_EMBEDDING_MODEL
+else:
+    DEFAULT_EMBEDDING_MODEL = os.getenv("DEFAULT_EMBEDDING_MODEL", "text-embedding-ada-002")
 
 # Text processing settings
 CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", 1000))
