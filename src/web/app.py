@@ -72,6 +72,8 @@ def initialize_session_state():
         st.session_state.documents_processed = False
     if "use_toon" not in st.session_state:
         st.session_state.use_toon = True
+    if "toon_aggressive" not in st.session_state:
+        st.session_state.toon_aggressive = False
     if "show_dashboard" not in st.session_state:
         st.session_state.show_dashboard = False
 
@@ -85,7 +87,7 @@ def check_api_key():
         st.success("🔵 Using Azure OpenAI")
         return True
     elif USE_GITHUB_MODELS:
-        if not GITHUB_TOKEN or not GITHUB_TOKEN.startswith("github_pat_"):
+        if not GITHUB_TOKEN or not (GITHUB_TOKEN.startswith("github_pat_") or GITHUB_TOKEN.startswith("ghp_")):
             st.error("🔑 Please configure your GitHub token in the .env file!")
             st.info("1. Copy .env.example to .env\n2. Add your GITHUB_TOKEN\n3. Restart the application")
             return False
@@ -125,13 +127,28 @@ def sidebar():
         value=st.session_state.use_toon,
         help="Token Oriented Object Notation reduces token usage by 20-40%"
     )
-    
-    if use_toon != st.session_state.use_toon:
+
+    toon_aggressive = st.sidebar.toggle(
+        "Aggressive TOON",
+        value=st.session_state.toon_aggressive,
+        disabled=not use_toon,
+        help="Force stronger compression for context to maximize token savings"
+    )
+
+    if use_toon != st.session_state.use_toon or toon_aggressive != st.session_state.toon_aggressive:
         st.session_state.use_toon = use_toon
+        st.session_state.toon_aggressive = toon_aggressive
         # Reinitialize chatbot if it exists
         if st.session_state.chatbot and st.session_state.vector_store:
-            st.session_state.chatbot = ChatBot(st.session_state.vector_store, use_toon=use_toon)
-            st.success(f"✅ TOON {'enabled' if use_toon else 'disabled'}")
+            st.session_state.chatbot = ChatBot(
+                st.session_state.vector_store,
+                use_toon=use_toon,
+                toon_aggressive=toon_aggressive,
+                max_context_tokens=1200
+            )
+            mode_label = "enabled" if use_toon else "disabled"
+            aggressive_label = " (aggressive)" if use_toon and toon_aggressive else ""
+            st.success(f"✅ TOON {mode_label}{aggressive_label}")
     
     if st.sidebar.button("📊 View Token Dashboard"):
         st.session_state.show_dashboard = not st.session_state.show_dashboard
@@ -226,7 +243,9 @@ def process_documents(uploaded_files):
                 # Initialize chatbot with TOON setting
                 st.session_state.chatbot = ChatBot(
                     st.session_state.vector_store, 
-                    use_toon=st.session_state.use_toon
+                    use_toon=st.session_state.use_toon,
+                    toon_aggressive=st.session_state.toon_aggressive,
+                    max_context_tokens=1200
                 )
                 st.session_state.documents_processed = True
                 

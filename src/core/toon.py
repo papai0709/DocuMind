@@ -295,7 +295,13 @@ class TOON:
         else:
             return data
     
-    def optimize_prompt(self, prompt: str, context: str, max_context_tokens: int = 2000) -> Dict[str, Any]:
+    def optimize_prompt(
+        self,
+        prompt: str,
+        context: str,
+        max_context_tokens: int = 1200,
+        force_aggressive: bool = False
+    ) -> Dict[str, Any]:
         """
         Optimize a prompt with context to fit within token limits.
         
@@ -312,26 +318,38 @@ class TOON:
         
         original_total = prompt_tokens + context_tokens
         
-        # Always apply compression first
-        compressed_context = self.compress_content(context, aggressive=False)
-        compressed_tokens = self.count_tokens(compressed_context)
-        
-        # If still exceeds max after compression, apply aggressive compression and truncate
-        if compressed_tokens > max_context_tokens:
-            # Try aggressive compression
+        # Start from original context and only keep compressed variants if they improve token count.
+        optimized_context = context
+        optimized_context_tokens = context_tokens
+
+        if force_aggressive:
             compressed_context = self.compress_content(context, aggressive=True)
             compressed_tokens = self.count_tokens(compressed_context)
-            
-            # If still too long, truncate
-            if compressed_tokens > max_context_tokens:
-                # Estimate characters per token and truncate
-                chars_per_token = len(compressed_context) / compressed_tokens
-                target_chars = int(max_context_tokens * chars_per_token * 0.95)  # 95% safety margin
-                compressed_context = compressed_context[:target_chars] + "..."
-                compressed_tokens = self.count_tokens(compressed_context)
-        
-        optimized_context = compressed_context
-        optimized_context_tokens = compressed_tokens
+            if compressed_tokens <= optimized_context_tokens:
+                optimized_context = compressed_context
+                optimized_context_tokens = compressed_tokens
+        else:
+            compressed_context = self.compress_content(context, aggressive=False)
+            compressed_tokens = self.count_tokens(compressed_context)
+            if compressed_tokens < optimized_context_tokens:
+                optimized_context = compressed_context
+                optimized_context_tokens = compressed_tokens
+
+        # If still above budget, try aggressive compression (unless already forced).
+        if not force_aggressive and optimized_context_tokens > max_context_tokens:
+            aggressive_context = self.compress_content(context, aggressive=True)
+            aggressive_tokens = self.count_tokens(aggressive_context)
+            if aggressive_tokens < optimized_context_tokens:
+                optimized_context = aggressive_context
+                optimized_context_tokens = aggressive_tokens
+
+        # If still above budget, truncate the best candidate to fit.
+        if optimized_context_tokens > max_context_tokens:
+            chars_per_token = len(optimized_context) / max(optimized_context_tokens, 1)
+            target_chars = int(max_context_tokens * chars_per_token * 0.95)  # 95% safety margin
+            optimized_context = optimized_context[:target_chars] + "..."
+            optimized_context_tokens = self.count_tokens(optimized_context)
+
         optimized_total = prompt_tokens + optimized_context_tokens
         
         return {
@@ -362,8 +380,15 @@ class TokenUsageTracker:
             'total_tokens_saved': 0
         }
     
-    def track_interaction(self, prompt: str, context: str, response: str, 
-                         use_toon: bool = True) -> Dict[str, Any]:
+    def track_interaction(
+        self,
+        prompt: str,
+        context: str,
+        response: str,
+        use_toon: bool = True,
+        max_context_tokens: int = 1200,
+        force_aggressive: bool = False
+    ) -> Dict[str, Any]:
         """
         Track a single interaction and calculate token usage.
         
@@ -384,8 +409,13 @@ class TokenUsageTracker:
         
         if use_toon:
             # Optimize and calculate optimized tokens
-            optimized = self.toon.optimize_prompt(prompt, context)
-            optimized_context_tokens = optimized['optimized_tokens'] - original_prompt_tokens
+            optimized = self.toon.optimize_prompt(
+                prompt,
+                context,
+                max_context_tokens=max_context_tokens,
+                force_aggressive=force_aggressive
+            )
+            optimized_context_tokens = optimized['breakdown']['optimized_context_tokens']
             optimized_total = original_prompt_tokens + optimized_context_tokens + original_response_tokens
             tokens_saved = original_total - optimized_total
         else:
