@@ -21,9 +21,39 @@ GITHUB_ENDPOINT = "https://models.inference.ai.azure.com"
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 HUGGINGFACE_API_KEY = os.getenv("HUGGINGFACE_API_KEY")
 
+
+def _is_placeholder(value: str | None) -> bool:
+    """Treat common template values as unset to avoid selecting a broken provider."""
+    if not value:
+        return True
+
+    lowered = value.strip().lower()
+    placeholders = {
+        "your_azure_openai_api_key_here",
+        "your_openai_api_key_here",
+        "your_key_here",
+        "your_github_token_here",
+        "change-me",
+    }
+
+    return lowered in placeholders
+
+
+def _is_valid_github_token(token: str | None) -> bool:
+    """GitHub Models tokens should be personal access tokens."""
+    if _is_placeholder(token):
+        return False
+    token = token.strip()
+    return token.startswith("github_pat_") or token.startswith("ghp_")
+
 # Determine which API to use (priority: Azure > GitHub > OpenAI)
-USE_AZURE_OPENAI = bool(AZURE_OPENAI_API_KEY and AZURE_OPENAI_ENDPOINT)
-USE_GITHUB_MODELS = bool(GITHUB_TOKEN and not USE_AZURE_OPENAI)
+USE_AZURE_OPENAI = bool(
+    AZURE_OPENAI_API_KEY
+    and AZURE_OPENAI_ENDPOINT
+    and not _is_placeholder(AZURE_OPENAI_API_KEY)
+    and "your-resource" not in AZURE_OPENAI_ENDPOINT.lower()
+)
+USE_GITHUB_MODELS = bool(_is_valid_github_token(GITHUB_TOKEN) and not USE_AZURE_OPENAI)
 
 # API Keys (for backward compatibility)
 if USE_AZURE_OPENAI:

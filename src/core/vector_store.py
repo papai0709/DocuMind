@@ -27,9 +27,11 @@ class VectorStore:
     
     def __init__(self):
         self.db_path = CHROMA_DB_PATH
+        self.provider_name = "Unknown"
         
         # Initialize embeddings based on configuration
         if USE_AZURE_OPENAI:
+            self.provider_name = "Azure OpenAI"
             self.embeddings = AzureOpenAIEmbeddings(
                 azure_deployment=AZURE_OPENAI_EMBEDDING_DEPLOYMENT_NAME,
                 openai_api_version=AZURE_OPENAI_API_VERSION,
@@ -38,6 +40,7 @@ class VectorStore:
             )
             st.info("🔵 Using Azure OpenAI Embeddings")
         elif USE_GITHUB_MODELS:
+            self.provider_name = "GitHub Models"
             self.embeddings = OpenAIEmbeddings(
                 model=DEFAULT_EMBEDDING_MODEL,
                 openai_api_key=GITHUB_TOKEN,
@@ -45,6 +48,7 @@ class VectorStore:
             )
             st.info("🟣 Using GitHub Models Embeddings")
         else:
+            self.provider_name = "OpenAI"
             self.embeddings = OpenAIEmbeddings(
                 model=DEFAULT_EMBEDDING_MODEL,
                 openai_api_key=OPENAI_API_KEY
@@ -96,7 +100,15 @@ class VectorStore:
             return True
             
         except Exception as e:
-            st.error(f"Error adding documents to vector store: {str(e)}")
+            err_text = str(e)
+            if "401" in err_text or "Bad credentials" in err_text or "unauthorized" in err_text.lower():
+                st.error(
+                    "Authentication failed while creating embeddings "
+                    f"(provider: {self.provider_name}). Check your API key/token and selected provider."
+                )
+                if self.provider_name == "GitHub Models":
+                    st.info("For GitHub Models, use a valid PAT (for example `github_pat_...`) with model access.")
+            st.error(f"Error adding documents to vector store: {err_text}")
             return False
     
     def similarity_search(self, query: str, k: int = 4) -> List[Document]:

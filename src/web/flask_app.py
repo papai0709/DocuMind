@@ -198,7 +198,7 @@ def get_status():
     api_configured = False
     if USE_AZURE_OPENAI and AZURE_OPENAI_API_KEY and AZURE_OPENAI_API_KEY != "your_azure_openai_api_key_here":
         api_configured = True
-    elif USE_GITHUB_MODELS and GITHUB_TOKEN and GITHUB_TOKEN.startswith("github_pat_"):
+    elif USE_GITHUB_MODELS and GITHUB_TOKEN and (GITHUB_TOKEN.startswith("github_pat_") or GITHUB_TOKEN.startswith("ghp_")):
         api_configured = True
     elif OPENAI_API_KEY and OPENAI_API_KEY != "your_openai_api_key_here":
         api_configured = True
@@ -245,7 +245,7 @@ if __name__ == '__main__':
         else:
             print("🔵 Using Azure OpenAI")
     elif USE_GITHUB_MODELS:
-        if not GITHUB_TOKEN or not GITHUB_TOKEN.startswith("github_pat_"):
+        if not GITHUB_TOKEN or not (GITHUB_TOKEN.startswith("github_pat_") or GITHUB_TOKEN.startswith("ghp_")):
             print("⚠️  Warning: GitHub token not configured!")
             print("Please set your GITHUB_TOKEN in the .env file")
         else:

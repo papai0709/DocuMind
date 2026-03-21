@@ -65,6 +65,8 @@ def render_overall_stats(token_history: List[Dict[str, Any]]):
     avg_compression = sum(t['compression_ratio'] for t in token_history) / len(token_history)
     
     col1, col2, col3, col4 = st.columns(4)
+    savings_pct = (total_saved / total_original * 100) if total_original > 0 else 0.0
+    savings_delta = f"{savings_pct:+.1f}%"
     
     with col1:
         st.metric(
@@ -77,7 +79,7 @@ def render_overall_stats(token_history: List[Dict[str, Any]]):
         st.metric(
             "Tokens Saved",
             f"{total_saved:,}",
-            delta=f"-{(total_saved/total_original*100):.1f}%",
+            delta=savings_delta,
             delta_color="normal",
             help="Total tokens saved with TOON optimization"
         )

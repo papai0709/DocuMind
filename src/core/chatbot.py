@@ -24,9 +24,17 @@ from .config import (
 class ChatBot:
     """Main chatbot class that handles question answering."""
     
-    def __init__(self, vector_store: VectorStore, use_toon: bool = True):
+    def __init__(
+        self,
+        vector_store: VectorStore,
+        use_toon: bool = True,
+        toon_aggressive: bool = False,
+        max_context_tokens: int = 1200
+    ):
         self.vector_store = vector_store
         self.use_toon = use_toon
+        self.toon_aggressive = toon_aggressive
+        self.max_context_tokens = max_context_tokens
         self.toon = TOON() if use_toon else None
         self.token_tracker = TokenUsageTracker()
         
@@ -106,7 +114,12 @@ class ChatBot:
             
             # Optimize context if TOON is enabled
             if self.use_toon and self.toon:
-                optimized_result = self.toon.optimize_prompt(question, original_context, max_context_tokens=2000)
+                optimized_result = self.toon.optimize_prompt(
+                    question,
+                    original_context,
+                    max_context_tokens=self.max_context_tokens,
+                    force_aggressive=self.toon_aggressive
+                )
                 # Use the optimized context directly from TOON
                 context_for_llm = optimized_result['context']
             else:
@@ -133,7 +146,9 @@ class ChatBot:
                 prompt=question,
                 context=original_context,
                 response=answer,
-                use_toon=self.use_toon
+                use_toon=self.use_toon,
+                max_context_tokens=self.max_context_tokens,
+                force_aggressive=self.toon_aggressive
             )
                 
             return {
